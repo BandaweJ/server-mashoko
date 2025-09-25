@@ -43,6 +43,7 @@ export class TeachersController {
     @Body() createTeacherDto: CreateTeacherDto,
     @GetUser() profile: TeachersEntity | ParentsEntity | StudentsEntity,
   ) {
+    
     return this.teachersService.createTeacher(createTeacherDto, profile);
   }
 

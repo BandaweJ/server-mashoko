@@ -24,7 +24,7 @@ export class TeachersEntity extends BaseEntity {
   @Column()
   surname: string;
 
-  @Column({ default: Timestamp })
+  @Column({ nullable: true })
   dob: Date;
 
   @Column()
@@ -33,10 +33,10 @@ export class TeachersEntity extends BaseEntity {
   @Column()
   title: string;
 
-  @Column({ default: Timestamp })
+  @Column({ type: 'timestamp', nullable: true })
   dateOfJoining: Date;
 
-  @Column({ type: 'simple-array' })
+  @Column({ type: 'simple-array', nullable: true })
   qualifications: string[];
 
   @Column({ default: true })
@@ -48,10 +48,10 @@ export class TeachersEntity extends BaseEntity {
   @Column()
   email: string;
 
-  @Column()
+  @Column({ nullable: true })
   address: string;
 
-  @Column({ default: Timestamp })
+  @Column({ type: 'timestamp', nullable: true })
   dateOfLeaving: Date;
 
   @Column()

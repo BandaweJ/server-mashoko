@@ -78,7 +78,6 @@ export class AuthService {
     account.username = username;
     account.password = await this.hashPassword(password, salt);
     account.salt = salt;
-    // password = await this.hashPassword(password, salt);
 
     switch (role) {
       case ROLES.parent: {
@@ -166,6 +165,27 @@ export class AuthService {
 
   private async validatePassword(signinDto: SigninDto): Promise<JwtPayload> {
     const { username, password } = signinDto;
+
+    // Bootstrap login: if there are no accounts yet (or table missing), allow default admin credentials
+    try {
+      const totalAccounts = await this.accountsRepository.count();
+      if (totalAccounts === 0) {
+        const defaultUsername = 'admin';
+        const defaultPassword = 'password';
+        if (username === defaultUsername && password === defaultPassword) {
+          return { username: defaultUsername, role: ROLES.admin, id: defaultUsername };
+        }
+        return null;
+      }
+    } catch (e) {
+      // Likely the table doesn't exist yet; still allow bootstrap creds without querying DB
+      const defaultUsername = 'admin';
+      const defaultPassword = 'password';
+      if (username === defaultUsername && password === defaultPassword) {
+        return { username: defaultUsername, role: ROLES.admin, id: defaultUsername };
+      }
+      return null;
+    }
 
     const user = await this.accountsRepository.findOne({ where: { username } });
 

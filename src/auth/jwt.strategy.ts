@@ -31,6 +31,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   ): Promise<TeachersEntity | ParentsEntity | StudentsEntity> {
     const { username, role, id } = payload;
 
+    // Bootstrap path: if no accounts exist (or table missing), allow admin token
+    try {
+      const total = await this.accountsRepository.count();
+      if (total === 0 && username === 'admin' && role === ROLES.admin) {
+        return { id, role } as unknown as TeachersEntity;
+      }
+    } catch (e) {
+      if (username === 'admin' && role === ROLES.admin) {
+        return { id, role } as unknown as TeachersEntity;
+      }
+    }
+
     const user = await this.accountsRepository.findOne({ where: { username } });
 
     if (!user) {
